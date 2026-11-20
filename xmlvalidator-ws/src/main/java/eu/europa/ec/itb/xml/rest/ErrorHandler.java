@@ -16,6 +16,7 @@
 package eu.europa.ec.itb.xml.rest;
 
 import eu.europa.ec.itb.validation.commons.web.rest.BaseErrorHandler;
+import eu.europa.ec.itb.xml.rest.gitb.GitbRestValidationController;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 
 /**
@@ -23,6 +24,6 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
  *
  * @see BaseErrorHandler
  */
-@ControllerAdvice(assignableTypes = {RestValidationController.class})
+@ControllerAdvice(assignableTypes = {RestValidationController.class, GitbRestValidationController.class})
 public class ErrorHandler extends BaseErrorHandler {
 }

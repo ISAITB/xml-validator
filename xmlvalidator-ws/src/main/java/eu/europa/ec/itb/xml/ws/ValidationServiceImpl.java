@@ -26,6 +26,8 @@ import eu.europa.ec.itb.validation.commons.FileInfo;
 import eu.europa.ec.itb.validation.commons.LocalisationHelper;
 import eu.europa.ec.itb.validation.commons.Utils;
 import eu.europa.ec.itb.validation.commons.error.ValidatorException;
+import eu.europa.ec.itb.validation.commons.gitb.GitbValidationService;
+import eu.europa.ec.itb.validation.commons.gitb.RequestContext;
 import eu.europa.ec.itb.validation.commons.web.WebServiceContextProvider;
 import eu.europa.ec.itb.xml.*;
 import eu.europa.ec.itb.xml.util.FileManager;
@@ -56,7 +58,7 @@ import java.util.List;
  */
 @Component
 @Scope("prototype")
-public class ValidationServiceImpl implements com.gitb.vs.ValidationService, WebServiceContextProvider {
+public class ValidationServiceImpl implements com.gitb.vs.ValidationService, GitbValidationService, WebServiceContextProvider {
 
     private static final Logger logger = LoggerFactory.getLogger(ValidationServiceImpl.class);
     private final DomainConfig domainConfig;
@@ -117,6 +119,28 @@ public class ValidationServiceImpl implements com.gitb.vs.ValidationService, Web
 
     @Override
     public ValidationResponse validate(@WebParam(name = "ValidateRequest", targetNamespace = "http://www.gitb.com/vs/v1/", partName = "parameters") ValidateRequest validateRequest) {
+        return validate(validateRequest, RequestContext.empty());
+    }
+
+    /**
+     * The module definition, as returned for the REST variant of the GITB API.
+     *
+     * @return The response.
+     */
+    @Override
+    public GetModuleDefinitionResponse getModuleDefinition() {
+        return getModuleDefinition(new Void());
+    }
+
+    /**
+     * Validate the provided input (shared by the SOAP and GITB REST APIs).
+     *
+     * @param validateRequest The input parameters and configuration for the validation.
+     * @param requestContext The transport-level information for the call.
+     * @return The response containing the validation report.
+     */
+    @Override
+    public ValidationResponse validate(ValidateRequest validateRequest, RequestContext requestContext) {
         MDC.put("domain", domainConfig.getDomainName());
         File tempFolderPath = fileManager.createTemporaryFolderPath();
         var localiser = new LocalisationHelper(domainConfig, Utils.getSupportedLocale(LocaleUtils.toLocale(getInputAsString(validateRequest, ValidationConstants.INPUT_LOCALE, null)), domainConfig));

@@ -28,6 +28,7 @@ import eu.europa.ec.itb.validation.commons.Utils;
 import eu.europa.ec.itb.validation.commons.error.ValidatorException;
 import eu.europa.ec.itb.validation.commons.gitb.GitbValidationService;
 import eu.europa.ec.itb.validation.commons.gitb.RequestContext;
+import eu.europa.ec.itb.validation.commons.web.SoapRequestHelper;
 import eu.europa.ec.itb.validation.commons.web.WebServiceContextProvider;
 import eu.europa.ec.itb.xml.*;
 import eu.europa.ec.itb.xml.util.FileManager;
@@ -37,7 +38,6 @@ import jakarta.annotation.Resource;
 import jakarta.jws.WebParam;
 import jakarta.xml.ws.WebServiceContext;
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.lang3.LocaleUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -119,7 +119,20 @@ public class ValidationServiceImpl implements com.gitb.vs.ValidationService, Git
 
     @Override
     public ValidationResponse validate(@WebParam(name = "ValidateRequest", targetNamespace = "http://www.gitb.com/vs/v1/", partName = "parameters") ValidateRequest validateRequest) {
-        return validate(validateRequest, RequestContext.empty());
+        return validate(validateRequest, SoapRequestHelper.toRequestContext(wsContext));
+    }
+
+    /**
+     * Determine the localisation helper to use for a request. The locale is taken from the "locale" input, then the
+     * transport-level locale (SOAP header or HTTP header) and finally the domain's default. Invalid or unsupported
+     * values are skipped.
+     *
+     * @param validateRequest The request.
+     * @param requestContext The transport-level information (can be null).
+     * @return The helper.
+     */
+    LocalisationHelper createLocaliser(ValidateRequest validateRequest, RequestContext requestContext) {
+        return new LocalisationHelper(domainConfig, Utils.resolveRequestLocale(domainConfig, getInputAsString(validateRequest, ValidationConstants.INPUT_LOCALE, null), requestContext == null ? null : requestContext.localeHeader()));
     }
 
     /**
@@ -143,7 +156,7 @@ public class ValidationServiceImpl implements com.gitb.vs.ValidationService, Git
     public ValidationResponse validate(ValidateRequest validateRequest, RequestContext requestContext) {
         MDC.put("domain", domainConfig.getDomainName());
         File tempFolderPath = fileManager.createTemporaryFolderPath();
-        var localiser = new LocalisationHelper(domainConfig, Utils.getSupportedLocale(LocaleUtils.toLocale(getInputAsString(validateRequest, ValidationConstants.INPUT_LOCALE, null)), domainConfig));
+        var localiser = createLocaliser(validateRequest, requestContext);
         try {
             ValueEmbeddingEnumeration contentEmbeddingMethod = inputHelper.validateContentEmbeddingMethod(validateRequest, ValidationConstants.INPUT_EMBEDDING_METHOD);
             boolean locationAsPath = getInputAsBoolean(validateRequest, ValidationConstants.INPUT_LOCATION_AS_PATH, false);

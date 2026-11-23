@@ -22,6 +22,7 @@ import eu.europa.ec.itb.validation.commons.RateLimited;
 import eu.europa.ec.itb.validation.commons.Utils;
 import eu.europa.ec.itb.validation.commons.error.ValidatorException;
 import eu.europa.ec.itb.validation.commons.web.errors.NotFoundException;
+import eu.europa.ec.itb.validation.commons.web.rest.AuthExempt;
 import eu.europa.ec.itb.validation.commons.web.rest.BaseRestController;
 import eu.europa.ec.itb.validation.commons.web.rest.model.ApiInfo;
 import eu.europa.ec.itb.validation.commons.web.rest.model.Output;
@@ -92,6 +93,7 @@ public class RestValidationController extends BaseRestController<DomainConfig, A
      * {@inheritDoc}
      */
     @Override
+    @AuthExempt
     @GetMapping(value = {"/rest/api/healthcheck", "/{domain}/api/healthcheck"}, consumes = MediaType.ALL_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> healthCheck(@PathVariable(value = "domain", required = false) String domain) {
         return super.healthCheck(domain);
